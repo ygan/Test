@@ -1,0 +1,40 @@
+version: '0.3'
+task:
+  name: seizure_classification_multi
+  description: >-
+    Extract all documented seizure types from the clinic letter. Include each applicable
+    type when the patient has multiple seizure types. Use unknown for explicitly
+    unclassified seizures.
+harness:
+  random_seed: 8888
+  llm:
+    model_name: deepseek
+    temperature: 0
+  extractor:
+    llm:
+      model_name: deepseek
+      temperature: 0
+  stop_conditions:
+    target_metric: micro_f1
+    target_score: 1
+    max_iterations: 3
+  feedback:
+    batch: 6
+    prompt_revision_history_limit: 5
+label_sets:
+  seizure_type:
+    values:
+    - unknown
+    - focal
+    - generalised
+fields:
+  seizure_type:
+    type: label
+    cardinality: multi
+    label_set: seizure_type
+    default: []
+    evaluation:
+      method: exact_label
+    multi_evaluation:
+      method: multi_f1
+      match_threshold: 1.0

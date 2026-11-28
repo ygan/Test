@@ -1,0 +1,72 @@
+[
+  {
+    "id": "letter_001",
+    "letter": "Dear Dr Who, \n\nI reviewed the above patient in the Neurology Clinic today.  As you know he has epilepsy for which he is taking a large amount of antiepileptic medication.  I last saw him on 22nd November 2012.  At that time I started Carbamazepine and he is now taking this at a dose of 400 mg b.d.  In addition he is taking the Levetiracetam (Keppra) 1250 mg b.d, Topiramate 125 mg b.d, Valproate 500 mg b.d and Clobazam 10 mg b.d.  He has tolerated the medication very well although understandably he does complain of tiredness and I am sure an element of this is due to the medication.  He also complains of itchiness in his legs.  He showed me some of the scratch marks. \n\nWe went through some of his seizures and in March 2013 he had two convulsions and three or four petit mal. The patient is due for telemetry in the next week or two and I would prefer to wait for this before changing any of his medication.  I am sure that anxiety is part of the problem and it may be worth him seeing the epilepsy counsellor at some stage.  However the telemetry will be very useful to determine how active the epilepsy is before changing his medication further. \n\nYours sincerely \n\nDr Seuss PhD FRCP \n\nConsultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_002",
+    "letter": "Epilepsy Centre \n\nNeurosciences Division \n\nClinic Date: 18 September 2018 \n\nDear Dr Who,                                                                                                          \n\nEpilepsy \n\nMedication: Recommenced Lamotrigine June 2018  \n\nLamotrigine dispersible 25mg twice a day (confirmed with Katie) \n\nLamotrigine Blood Level: \n\n6th September 2018: <1 (normal range 1.0 to 15.0 mg/L). Dose 25mg twice a day  \n\nSeizures: No auras, warnings or seizures reported by Susan, she believes last seizure was this time last year. \n\nI spoke to Susan today for her telephone review appointment. She confirmed she is only taking 25mg twice daily, not 50mg twice daily as previously thought. I will liaise with Dr Spock to see if an increase to 50mg is advised. \n\nYours sincerely \n\nDr Seuss ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_003",
+    "letter": "Epilepsy Centre \n\nNeurosciences Division \n\nClinic Date: 21 October 2013 \n\nDear Dr Who \n\nDiagnoses: \n\nSymptomatic generalised epilepsy. \n\nAnne, her parents and carer attended in the VNS clinic today.  They report no change in Anne’s  medication and I note buccal midazolam has not been required as frequently as before and then VNS magnet appears to be helping when seizures are occurring.  Overall there has been no change in her seizure activity and she continues to average 18 to 30 per month. Her VNS was reviewed today and no changes were made to the settings.  A normal mode diagnostic was satisfactory, impedance value is at 2270 ohms and the IFI is indicating no.  The magnet has been used 2397 times and was last swiped 21st October 2013. \n\nWe have agree to review Anne and specifically the VNS battery again in four months’ time as the device has now been in use since February 2009 is on a high current for rapid duty cycle and with frequent magnet use. \n\nYours sincerely \n\nDr Seuss ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_004",
+    "letter": "Epilepsy Centre \n\nNeurosciences Division \n\nClinic Date: 05 July 2018 \n\nDear Dr Who, \n\nThank you very much for your letter.  I was able to review the patient at short notice, but it was a very fraught and difficult meeting and I am not sure we progressed very far. His wife is able to describe his usual seizures which have been continuing for many years.  He has an unconscious period, rocks backwards and forwards and vocalises and then can take an hour to recover.  These were initially occurring every six days and got better when Brivaracetam was started.  She thinks that over the years they have become less frequent, perhaps occurring every two or three weeks, and has noted that there have been some more seizures recently as described in your letter.  He and his wife also referred to dissociative seizures where he becomes highly emotional. The letters from Buckingham Palace say that he is also having seizures at night.  In terms of the epilepsy I am still trying to gather information and it is very difficult to make an overall synthesis as to what is going on.  I think we need to get him in for scalp telemetry so that I can more clearly assess his current seizures. He did however seem unhappy with this way forward.  \n\nThroughout the interview he was very distressed and agitated to the extent it was difficult to have a full conversation. I found it difficult to assess the cause of this. He seemed rather paranoid and hostile. As you know there is a recent history of severe post ictal psychosis requiring admission under section.  I was unable to detect any evidence of thought disorder or hallucinations at present but I did wonder if he might be developing an interictal psychosis.   He seemed very distressed concerning relationships within the family to which he repeatedly referred.  His wife, who is clearly very supportive and worried, was also  deeply distressed and in tears for most of the interview and repeatedly had to leave the room. Although the epilepsy is severe, I think the main issues now relate to mental health problems and I will ask Dr Spock if his assessment can be brought forward and be carried out as soon as possible.  \n\nYours sincerely \n\nDr Seuss \n\nConsultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_005",
+    "letter": "Epilepsy Centre \n\nNeurosciences Division \n\nClinic Date: 02 March 2017 \n\nDear Dr Who, \n\nMedication: \n\nOxcarbazepine (Trileptal) 600 mg/600 mg, much improvement in seizures on increased dose.  If auras at night continue, then increase night-time dose to 900 mg \n\nSince we put up the tablets she has only had one episode of aura occurring at night which has been quite a marked improvement.  I have left her treatment unaltered but if these start coming back and getting more frequent, a further increase as above could be made. \n\nShe is aware that the last cluster of auras occurred around the time of her periods and in fact she gets a lot of perimenstrual symptoms.  She may wish to discuss this further with you.  Oestrogen-containing medications do have the theoretical possibility of exacerbating seizures although in general this is not a high risk.  Progesterone is thought to have slight anticonvulsant properties. \n\nWe will see her back in six months. \n\nYours sincerely \n\nDr Seuss \n\nConsultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_006",
+    "letter": "KINGS NEUROSCIENCES CENTRE \n\nClinic Date: 03 December 2016 \n\nDear Who, \n\nSummary/ Diagnoses: Epilepsy/traumatic brain injury after road traffic accident/persistent cognitive deficit / osteoporosis/previous alcohol dependence with alcoholic hepatitis/currently in supervised residential accommodation/no current alcohol/smoker. \n\nMedication: Levetiracetam 1000mg twice a day. \n\nTegretol Retard 400mg twice a day. \n\nTopiramate 75mg am & 100mg pm (dose returned to present dose in Nov 15 due to seizure increase). \n\nVitamin B compound, Calcichew, Strontium sachets, Thiamine, Atorvastatin, Lansoprazole, Bisoprolol, Ramipril, Carbocisteine, Aqueous cream.  \n\nI reviewed Bill in clinic today. He attended with Ben his support worker who has known him for two years. Ben reports that he is now eating better. Mobility wise, he walks slowly alone and is reportedly steady. Mobility has improved a little as previously reported. Today he got himself up from the chair and walked a few steps slowly. He held his right foot out. Despite increased tone, his right hip and knee were not painful to move, but there was a callosity on the outer aspect of the ball of his right foot that would be uncomfortable to walk on. \n\nSeizures: Ben did not have a seizure chart with him. He believes Bill has not had any seizures for a few months. The epilepsy nurse recorded the following in her letter: 2016: Jan x 0, Feb x 1 partial, March x 0, April x 0, May x 0, June x 1 partial, July x 0, Aug so far x 1 partial. 2015: Dec x 0, Nov x 0, Oct x 2 partial seizures.  \n\nPlan: No change in epilepsy medication. Check when bloods last done in practice and request if needed.  \n\nYours sincerely \n\nDr Seuss, Consultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["focal"]
+    }
+  },
+  {
+    "id": "letter_007",
+    "letter": "Centre for Epilepsy \n\nNeurosciences Division \n\nClinic Date: 10 April 2015 \n\nDear Who, \n\nEpilepsy Diagnosis: \n\nPrimary generalised epilepsy \n\n \n\nPresent Medication: \n\n1.  Tegretol Retard 600 mg bd \n\n2.  Keppra 500 mg twice a day \n\n \n\nPresent Seizure Frequency: \n\nas had two seizures in the last three months \n\n \n\nPlan of Action: \n\nIncreasing the Keppra seems to have made the seizures worse since Sam cannot find any other trigger for the two recent seizures.  Keppra can exacerbate epilepsy in some patients and therefore may not be the best drug for her. Lacosamide may therefore be an helpful alternative for her. \n\nPlease start Lacosamide in the dose of 25 mg at night in the first week, increase to 25 mg twice daily in the second week, increase to 25 mg in the morning, 50 mg at night in the third week and 50 mg twice daily in the fourth week.  Continue on 50 mg twice daily for the next four months.  I have made another appointment for her to be seen in four months’ time.  If she tolerates the Lacosamide well, at the next clinic visit I will taper and stop the Keppra. \n\n \n\nWith best wishes \n\nYours sincerely \n\nDr Seuss  FRCP ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  },
+  {
+    "id": "letter_008",
+    "letter": "Centre for Epilepsy \n\nNeurosciences Division \n\nClinic Date: 02 April 2013 \n\nDear Dr Who, \n\nDiagnosis: \n\nFocal onset seizures with a good response to both Phenytoin and Lamotrigine, Levetiracetam ineffective \n\nAetiology: \n\nPerinatal infarct in parietal region \n\nOther Medical Problems: \n\nOsteoporosis stable with ongoing vitamin D3 and calcium treatment, Adcal once daily \n\nManagement Plan: \n\nContinue Lamotrigine, should remain on a single brand 125 mg mane, 125 mg lunchtime, 400 mg nocte.  Review appointment in seven months and I will recheck levels at that time. \n\nThis gentleman withdrew his final dose of Phenytoin without incident.  He remains seizure free and is continuing to work.  I have said that I would be happy to support him in terms of his discussions with his company about reducing the length of his commute and his early morning starts from a seizure control perspective.  Otherwise I have made no major changes. \n\nYours sincerely \n\nDr Seuss  \n\nConsultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["focal"]
+    }
+  },
+  {
+    "id": "letter_009",
+    "letter": "Department of Neurology \n\nClinic Date: 19 September 2019 \n\nDear Dr Who, \n\nDiagnoses: \n\nTwo generalised tonic clonic seizures (2006 and August 2018) EEG (October 2018) \n\nGeneralised spike and wave activity consistent with primary generalised epilepsy. \n\nCurrent Medication: \n\n \n\nLamotrigine 75 mg bd \n\nPlan: \n\nContinue antiepileptic medications for at least three years following last seizure \n\nI reviewed John in my clinic today.  I was pleased to hear that there have been no further seizures.  He is also being careful about his sleep routine and other triggers for seizures. \n\nI have recommended that he remains on Lamotrigine 75 mg twice a day for at least the next two to four years.  If he has had no seizures, then he may wish to consider discontinuing medication at that time.  I have not given the patient a routine follow up appointment at this stage but would, of course, be happy to see him again in two to four years if he wishes to consider discontinuing medication. \n\nWith best wishes, \n\nYours sincerely \n\nDr Seuss \n\nConsultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["generalised"]
+    }
+  },
+  {
+    "id": "letter_010",
+    "letter": "KINGS NEUROSCIENCES CENTRE \n\nClinic Date : 28 April 2014 \n\nDear Dr Who, \n\nDiagnoses/summary: Uncontrolled focal epilepsy, likely temporal lobe, previous telemetries/EEG performed on more than one occasion \n\nMRI 2006, report suggests no epileptogenic lesion \n\nPrevious medication: Keppra (still seizures, some modification of seizure less sever but more noisy, more tired), Frisium, PRN and regularly, gabapentin, carbamazepine, phenobarbitone, phenytoin, valproate, vigabatrin; lacosamide \n\nNot taken: pregabalin, topiramate, zonisamide,  tiagabine, acetazolamide, primidone, Perampanel, Retigabine, Rufinamide \n\nReported aortic murmur but echocardiogram 2008 essentially normal \n\nVNS option previously discussed \n\nI reviewed Wendy in clinic today.  She attended with her mother.  She came off Lacosamide in September. She told me she has had headaches and stomach pains (? small gallstone), is still tired and lacks energy. She continues to have frequent seizures. She told me she and her partner are considering adoption. Rx: \n\n- Lamotrigine 150, 100, 100 (higher dose by 50mg some time back; did not help) \n\n \n\n- Metoclopramide \n\n- Folic Acid 5mg a day another vitamin/mineral tablet \n\nPlan: Options discussed eTNS, topiramate or zonisamide (her brother kidney stone) \n\nI gave her a prescription to start 25mg/day of topiramate. Thank you for continuing it if it suits her. I will request a nurse telephone call once every 4-6 weeks with a view to increase dose if tolerated and if needed; side-effects were discussed today (glaucoma, weight loss, slowing down including of speech and mental health problems including mood; also discussed need to be well hydrated). I asked for a routine appointment for now but I am more than happy to see Wendy earlier as needed  \n\n \n\nYours sincerely \n\nDr Seuss, Consultant Neurologist ",
+    "gold_output": {
+      "seizure_type": ["unknown"]
+    }
+  }
+]

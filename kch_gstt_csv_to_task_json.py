@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert KCH/GSTT annotations into gold datasets for Tasks 01, 02, and 18."""
+"""Convert KCH/GSTT annotations into gold datasets for Tasks 01, 18, and 20."""
 
 from __future__ import annotations
 
@@ -25,9 +25,10 @@ from tools.csv_to_task_json import open_csv_rows
 MEDICATION_FIELD = "current_epilepsy_medications"
 TASK_FILES = {
     "epilepsy_type": "task_01_epilepsy_classification_single",
-    "seizure_type": "task_02_seizure_classification_single",
+    "seizure_type": "task_20_seizure_classification_multi",
     MEDICATION_FIELD: "task_18_current_epilepsy_medications_multi",
 }
+MULTI_LABEL_FIELDS = {"seizure_type", MEDICATION_FIELD}
 EPILEPSY_COLUMNS = {
     f"Diagnosis_EpilepsyType_{label}": label
     for label in ("focal", "generalised", "combined_generalised_and_focal", "unknown")
@@ -97,9 +98,9 @@ def _read_datasets(path: Path, *, text_column: str) -> tuple[dict[str, list[dict
                     if number is None or not number.is_finite() or number != 1:
                         print(f"{location}, column {column!r}: treated {raw_flag!r} as 1.", file=sys.stderr)
                     labels.append(label)
-                if field != MEDICATION_FIELD and len(labels) > 1:
+                if field not in MULTI_LABEL_FIELDS and len(labels) > 1:
                     raise ValueError(f"{location} has multiple labels for {field!r}: {', '.join(labels)}.")
-                value = labels if field == MEDICATION_FIELD else next(iter(labels), "unknown")
+                value = labels if field in MULTI_LABEL_FIELDS else next(iter(labels), "unknown")
                 datasets[field].append({"letter": letter, "gold_output": {field: value}})
 
     if not datasets["epilepsy_type"]:

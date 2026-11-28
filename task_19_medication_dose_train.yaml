@@ -1,0 +1,117 @@
+# Per-record scoring weights are drug 55%, converted dose and unit 30%, and frequency 15%.
+version: '0.3'
+
+task:
+  name: medication_regimen_extraction
+  description: >-
+    Extract structured anti-seizure medication (ASM) records from clinical text, including drug name, dose per administration, dose unit, and administration frequency. Evaluate each record using weighted comparisons of drug identity, unit-normalized dose, and frequency.
+    If the administration frequency is uncertain or unspecified, use "as_required". If the dose or unit is unknown, output null for the corresponding field.
+    If the same medication is administered at different doses at different times of the day (e.g., morning and evening), extract each distinct administration as a separate record, with frequency set to 1 for each.
+    Output unit only as null, "mg", "g", or "mcg". If no supported unit can be established from the text, use null.
+
+evaluation_resources:
+  # Synonyms for scoring the configured drugs.
+  equivalences:
+    drug_names:
+      brivaracetam: [Briviact]
+      carbamazepine: [Tegretol, Tegretol PR, Tegretol Retard]
+      clobazam: [Frisium, Perizam, Tapclob, Zacco]
+      gabapentin: [Neurontin]
+      lacosamide: [Vimpat]
+      lamotrigine: [Lamictal]
+      levetiracetam: [Keppra, Desitrend]
+      midazolam: [Buccolam, Epistatus]  # ASM_DrugName_Midazolam
+      oxcarbazepine: [Trileptal]
+      perampanel: [Fycompa]
+      phenobarbital: [Phenobarbitone]
+      phenytoin: [Epanutin]
+      pregabalin: [Alzain, Axalid, Lecaent, Lyrica]
+      sodium_valproate: [Epilim, Epilim Chrono, Episenta, SV, Valproic Acid, Valproate, SodiumValproate]
+      topiramate: [Topamax]
+  unit_conversions:
+    to_mg:
+      base_unit: mg
+      factors:
+        mg: 1
+        g: 1000
+        mcg: 0.001
+
+fields:
+  medications:
+    type: composite
+    cardinality: multi
+    default: []
+    components:
+      drug:
+        type: text
+        nullable: false
+      dose:
+        type: number
+        nullable: true
+        positive: true
+      unit:
+        type: text
+        nullable: true
+        enum: [mg, g, mcg]
+      frequency:
+        type: number
+        nullable: true
+        positive: true
+        special_values: [as_required, Unknown, unknown]
+    evaluation:
+      method: structured_records
+      matching:
+        mode: records
+        primary: drug
+      comparisons:
+        drug:
+          source: drug
+          method: equivalent_text
+          equivalence: drug_names
+          normalization:
+            casefold: true
+            separators_to_space: ['_', '-']
+          weight: 0.55
+        quantity:
+          calculate:
+            multiply: [dose]
+            unit_field: unit
+            conversion: to_mg
+          method: numeric_tolerance
+          abs_tol: 0
+          weight: 0.30
+          gold_unavailable:
+            method: exact_fields
+            fields: [dose, unit]
+          prediction_unavailable: zero_credit
+        frequency:
+          source: frequency
+          method: exact_value
+          weight: 0.15
+
+harness:
+  random_seed: 8888
+  llm:
+    model_name: deepseek
+    temperature: 0
+  extractor:
+    auto_optimize_prompt: true
+    output_validation:
+      enabled: true
+    llm:
+      model_name: deepseek
+      temperature: 0
+  stop_conditions:
+    target_metric: soft_micro_f1
+    target_score: 0.95
+    max_iterations: 3
+  feedback:
+    batch: 16
+    optimization_metric: soft_micro_f1
+    precision_regression_tolerance: 0.05
+    prompt_revision_history_limit: 5
+    revision_validation:
+      enabled: true
+      min_improvement_rate: '0.7'
+      max_attempts: 3
+      best_attempt_min_improvement_rate: '0.65'

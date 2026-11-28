@@ -1,0 +1,52 @@
+version: '0.3'
+task:
+  name: current_epilepsy_medications_multi
+  description: Extract all current epilepsy medications mentioned in the clinic letter.
+label_sets:
+  current_epilepsy_medication:
+    # Canonical names for the CSV's ASM_DrugName_* columns.
+    values:
+    - brivaracetam
+    - carbamazepine
+    - clobazam
+    - clonazepam
+    - gabapentin
+    - lacosamide
+    - lamotrigine
+    - levetiracetam
+    - midazolam  # ASM_DrugName_Midazolam
+    - oxcarbazepine
+    - perampanel
+    - phenobarbital
+    - phenytoin
+    - pregabalin
+    - primidone
+    - sodium_valproate
+    - topiramate
+fields:
+  current_epilepsy_medications:
+    type: label
+    cardinality: multi
+    label_set: current_epilepsy_medication
+    default: []
+    evaluation:
+      method: exact_label
+    multi_evaluation:
+      method: multi_f1
+      match_threshold: 1.0
+harness:
+  random_seed: 8888
+  llm:
+    model_name: deepseek
+    temperature: 0
+  extractor:
+    llm:
+      model_name: deepseek
+      temperature: 0
+  stop_conditions:
+    target_metric: micro_f1
+    target_score: 1
+    max_iterations: 3
+  feedback:
+    batch: 6
+    prompt_revision_history_limit: 5

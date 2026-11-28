@@ -16,6 +16,11 @@ import yaml
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from tools.csv_to_task_json import open_csv_rows
+
+
 MEDICATION_FIELD = "current_epilepsy_medications"
 TASK_FILES = {
     "epilepsy_type": "task_01_epilepsy_classification_single",
@@ -57,10 +62,7 @@ def _read_datasets(path: Path, *, text_column: str) -> tuple[dict[str, list[dict
     datasets: dict[str, list[dict[str, Any]]] = {field: [] for field in TASK_FILES}
     skipped = 0
 
-    csv.field_size_limit(2**31 - 1)
-    with path.open(encoding="utf-8-sig", newline="") as source:
-        reader = csv.reader(source, strict=True)
-        header = next((row for row in reader if row), [])
+    with open_csv_rows(path) as (header, rows):
         counts = Counter(header)
         for column in sorted(required):
             if counts[column] != 1:
@@ -72,12 +74,8 @@ def _read_datasets(path: Path, *, text_column: str) -> tuple[dict[str, list[dict
             raise ValueError(f"Current medication columns without a Task 18 label: {', '.join(unexpected)}.")
         positions = {column: index for index, column in enumerate(header)}
 
-        for row in reader:
-            if not row:
-                continue
-            location = f"CSV record ending at line {reader.line_num}"
-            if len(row) != len(header):
-                raise ValueError(f"{location} has {len(row)} columns. Expected {len(header)}.")
+        for line_number, row in rows:
+            location = f"CSV record ending at line {line_number}"
             letter = row[positions[text_column]]
             if not letter.strip():
                 skipped += 1
@@ -140,63 +138,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-from harness.adapters.common import config_path
-
-
-        _with_output_validation_path(stage, pipeline)
-
-
-
-
-def _with_output_validation_path(stage: StageSpec, pipeline: PipelineSpec) -> StageSpec:
-    if stage.type != "llm_extractor":
-        return stage
-
-    raw = stage.config.get("output_validation", False)
-    validation = raw if isinstance(raw, Mapping) else {"enabled": raw}
-    if validation.get("enabled") is not True or validation.get("config_path"):
-        return stage
-
-    predictions = {str(name) for name in stage.outputs.values()}
-    evaluators = [
-        candidate
-        for candidate in pipeline.stages
-        if candidate.type in {"medeval", "evaluator"}
-        and str(candidate.inputs.get("predictions", "")) in predictions
-    ]
-    if len(evaluators) != 1:
-        raise ValueError(
-            f"llm_extractor stage {stage.id!r} output_validation requires exactly "
-            "one downstream evaluator for its prediction artifact; found "
-            f"{len(evaluators)}"
-        )
-
-    path = config_path(evaluators[0].config, base_dir=pipeline.source_dir)
-    return replace(
-        stage,
-        config={
-            **stage.config,
-            "output_validation": {**validation, "config_path": str(path)},
-        },
-    )
-
-
-
-from pipeline_runtime.transforms import extraction_only_pipeline as _runtime_extraction_only_pipeline
-
-
-
-def extraction_only_pipeline(pipeline: PipelineSpec) -> PipelineSpec:
-    """Remove evaluator stages so a saved pipeline can run without references."""
-
-    return replace(
-        _runtime_extraction_only_pipeline(pipeline),
-        metadata={
-            **dict(pipeline.metadata),
-            "reuse_mode": "extract_only",
-            "original_inputs": list(pipeline.inputs),
-        },
-    )

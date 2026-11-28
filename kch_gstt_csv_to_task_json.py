@@ -8,6 +8,7 @@ import csv
 import json
 import sys
 from collections import Counter
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -36,8 +37,7 @@ SEIZURE_COLUMNS = {
     "Diagnosis_SeizureType_generalised": "generalised",
     "Diagnosis_SeizureType_unclassified": "unknown",
 }
-SELECTED = {"1", "1.0", "true", "yes"}
-UNSELECTED = {"", "0", "0.0", "false", "no"}
+UNSELECTED = {"", "false", "no"}
 
 
 def _medication_columns() -> dict[str, str]:
@@ -84,11 +84,19 @@ def _read_datasets(path: Path, *, text_column: str) -> tuple[dict[str, list[dict
             for field, columns in label_columns.items():
                 labels = []
                 for column, label in columns.items():
-                    flag = row[positions[column]].strip().casefold()
-                    if flag in SELECTED:
-                        labels.append(label)
-                    elif flag not in UNSELECTED:
-                        raise ValueError(f"{location}, column {column!r} must contain a binary flag or be blank.")
+                    raw_flag = row[positions[column]]
+                    flag = raw_flag.strip().casefold()
+                    if flag in UNSELECTED:
+                        continue
+                    try:
+                        number = Decimal(flag)
+                    except InvalidOperation:
+                        number = None
+                    if number is not None and number.is_zero():
+                        continue
+                    if number is None or not number.is_finite() or number != 1:
+                        print(f"{location}, column {column!r}: treated {raw_flag!r} as 1.", file=sys.stderr)
+                    labels.append(label)
                 if field != MEDICATION_FIELD and len(labels) > 1:
                     raise ValueError(f"{location} has multiple labels for {field!r}: {', '.join(labels)}.")
                 value = labels if field == MEDICATION_FIELD else next(iter(labels), "unknown")

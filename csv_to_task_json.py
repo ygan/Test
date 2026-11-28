@@ -7,8 +7,35 @@ import argparse
 import csv
 import json
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+
+
+@contextmanager
+def open_csv_rows(
+    path: Path, *, encoding: str = "utf-8-sig", delimiter: str = ","
+) -> Iterator[tuple[list[str], Iterator[tuple[int, list[str]]]]]:
+    """Yield the header and records paired with their ending line numbers."""
+    # The default CSV field limit can be too small for long clinical notes.
+    csv.field_size_limit(2**31 - 1)
+    with path.open(encoding=encoding, newline="") as input_file:
+        reader = csv.reader(input_file, delimiter=delimiter, strict=True)
+        header = next((row for row in reader if row), [])
+
+        def validated_rows() -> Iterator[tuple[int, list[str]]]:
+            for row in reader:
+                if not row:
+                    continue
+                if len(row) != len(header):
+                    raise ValueError(
+                        f"CSV record ending at line {reader.line_num} has {len(row)} columns. "
+                        f"Expected {len(header)}."
+                    )
+                yield reader.line_num, row
+
+        yield header, validated_rows()
 
 
 def _read_records(
@@ -16,9 +43,7 @@ def _read_records(
 ) -> tuple[list[dict[str, str]], list[int]]:
     records = []
     empty_lines = []
-    with path.open(encoding=encoding, newline="") as input_file:
-        reader = csv.reader(input_file, delimiter=delimiter, strict=True)
-        header = next((row for row in reader if row), [])
+    with open_csv_rows(path, encoding=encoding, delimiter=delimiter) as (header, rows):
         if column not in header:
             raise ValueError(
                 f"CSV column {column!r} was not found. Available columns are {header!r}."
@@ -29,17 +54,10 @@ def _read_records(
             )
         column_index = header.index(column)
 
-        for row in reader:
-            if not row:
-                continue
-            if len(row) != len(header):
-                raise ValueError(
-                    f"CSV record ending at line {reader.line_num} has {len(row)} columns. "
-                    f"Expected {len(header)}."
-                )
+        for line_number, row in rows:
             text = row[column_index]
             if not text.strip():
-                empty_lines.append(reader.line_num)
+                empty_lines.append(line_number)
                 continue
             records.append({"letter": text})
 
@@ -94,8 +112,6 @@ def main() -> None:
     try:
         if args.input.resolve() == args.output.resolve():
             raise ValueError("Input and output paths must be different.")
-        # The default CSV field limit can be too small for long clinical notes.
-        csv.field_size_limit(2**31 - 1)
         records, empty_lines = _read_records(
             args.input, args.column, encoding=args.encoding, delimiter=args.delimiter
         )
@@ -126,162 +142,3 @@ if __name__ == "__main__":
 # --pipeline generated_outputs/harness_tasks/epilepsy_classification_single/versions/v001/pipeline.yaml \
 # --dataset generated_outputs/letters.json \
 # --no-eval
-
-cat > /dataset/singularity/gloo_probe.py <<'PY'
-import os
-import socket
-from datetime import timedelta
-
-import torch
-import torch.distributed as dist
-
-rank = int(os.environ["RANK"])
-
-print(
-    f"Rank={rank}, Host={socket.gethostname()}, "
-    f"IFACE={os.getenv('GLOO_SOCKET_IFNAME')}",
-    flush=True
-)
-
-dist.init_process_group(
-    backend="gloo",
-    timeout=timedelta(seconds=40)
-)
-
-x = torch.tensor([float(rank + 1)])
-dist.all_reduce(x)
-dist.barrier()
-
-print(f"GLOO SUCCESS: rank={rank}, sum={x.item()}", flush=True)
-
-dist.destroy_process_group()
-PY
-
-export GLOO_SOCKET_IFNAME=lo
-
-python -m torch.distributed.run \
-    --standalone \
-    --nnodes=1 \
-    --nproc_per_node=4 \
-    /dataset/singularity/gloo_probe.py
-
-
-cat > /dataset/singularity/check_gloo.py <<'PY'
-import os
-import time
-import tempfile
-import multiprocessing as mp
-from datetime import timedelta
-
-import torch
-import torch.distributed as dist
-
-def worker(rank, path):
-    print(f"Rank {rank}: starting", flush=True)
-
-    dist.init_process_group(
-        backend="gloo",
-        init_method=f"file://{path}",
-        rank=rank,
-        world_size=4,
-        timeout=timedelta(seconds=25),
-    )
-
-    x = torch.tensor([float(rank + 1)])
-    dist.all_reduce(x)
-
-    print(f"Rank {rank}: GLOO OK, sum={x.item()}", flush=True)
-    dist.destroy_process_group()
-
-if __name__ == "__main__":
-    os.environ["GLOO_SOCKET_IFNAME"] = "lo"
-
-    with tempfile.TemporaryDirectory(dir="/tmp") as d:
-        path = os.path.join(d, "rendezvous")
-
-        ctx = mp.get_context("spawn")
-        workers = [
-            ctx.Process(target=worker, args=(i, path))
-            for i in range(4)
-        ]
-
-        for p in workers:
-            p.start()
-
-        deadline = time.monotonic() + 40
-        for p in workers:
-            p.join(max(0, deadline - time.monotonic()))
-
-        for p in workers:
-            if p.is_alive():
-                p.terminate()
-                p.join()
-
-        print("Exit codes:", [p.exitcode for p in workers])
-PY
-
-timeout 60s python -u /dataset/singularity/check_gloo.py
-
-
-python -u - <<'PY'
-import socket
-import subprocess
-import sys
-
-server = socket.socket()
-server.bind(("127.0.0.1", 0))
-server.listen(1)
-server.settimeout(10)
-
-port = server.getsockname()[1]
-print("Listening on:", port, flush=True)
-
-client = subprocess.Popen([
-    sys.executable, "-c",
-    """
-import socket, sys
-s = socket.create_connection(
-    ('127.0.0.1', int(sys.argv[1])), timeout=5
-)
-s.sendall(b'HELLO')
-s.close()
-print('CLIENT SUCCESS')
-""",
-    str(port)
-])
-
-try:
-    conn, addr = server.accept()
-    print("SERVER SUCCESS:", conn.recv(100), flush=True)
-    conn.close()
-except Exception as e:
-    print("SERVER FAILED:", repr(e), flush=True)
-
-client.wait(timeout=10)
-print("Client exit code:", client.returncode)
-server.close()
-PY
-
-
-
-
-
-
-
-import socket
-
-s = socket.socket()
-s.bind(("127.0.0.1", 0))
-s.listen(1)
-
-port = s.getsockname()[1]
-print("Server listening:", port, flush=True)
-
-c = socket.create_connection(("127.0.0.1", port), timeout=5)
-conn, addr = s.accept()
-
-print("TCP LOOPBACK SUCCESS", flush=True)
-
-c.close()
-conn.close()
-s.close()

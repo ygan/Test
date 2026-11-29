@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy labels from one JSON array into letter records in another."""
+"""Replace seizure-frequency references in a letter dataset with labels."""
 
 from __future__ import annotations
 
@@ -7,6 +7,9 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
+
+
+_GOLD_FIELD = "seizure_frequency_number"
 
 
 def _load_records(path: Path, required_key: str) -> list[dict[str, Any]]:
@@ -35,10 +38,10 @@ def _write_new_file(path: Path, records: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Copy label values into letter records in matching array order."
+        description=f"Copy label values to gold_output.{_GOLD_FIELD} in array order."
     )
     parser.add_argument("labels_json", type=Path, help="JSON array with the new labels.")
-    parser.add_argument("letters_json", type=Path, help="JSON array containing letter records.")
+    parser.add_argument("letters_json", type=Path, help="JSON array with letter and gold_output records.")
     parser.add_argument("output_json", type=Path, help="Path for the new JSON file.")
     args = parser.parse_args()
 
@@ -51,8 +54,14 @@ def main() -> None:
                 f"and {args.letters_json} has {len(letters)}."
             )
 
-        for source, target in zip(labels, letters):
-            target["label"] = source["label"]
+        for index, (source, target) in enumerate(zip(labels, letters), start=1):
+            gold_output = target.get("gold_output")
+            if not isinstance(gold_output, dict) or _GOLD_FIELD not in gold_output:
+                raise ValueError(
+                    f"Record {index} in {args.letters_json} must contain "
+                    f"gold_output.{_GOLD_FIELD}."
+                )
+            gold_output[_GOLD_FIELD] = source["label"]
 
         _write_new_file(args.output_json, letters)
     except FileExistsError:
